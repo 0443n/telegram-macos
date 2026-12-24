@@ -1,0 +1,41 @@
+name: HLS streaming on macOS
+on:
+  push:
+    branches: [ci-hls-macos]
+permissions:
+  contents: read
+concurrency:
+  group: hls-macos
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: warp-macos-26-arm64-6x
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Sources
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          rm -rf submodules/telegram-ios
+          git clone -q --depth 1 -b loom-macos-pin https://github.com/TelegramMessenger/Telegram-iOS.git submodules/telegram-ios
+          for m in $(git config -f .gitmodules --get-regexp path | awk '{print $2}' | grep -v telegram-ios); do git submodule update --init --depth 1 -- "$m" || echo "skipped $m"; done
+          rm -rf submodules/telegram-ios/submodules/RingBuffer
+          ln -s ../../../packages/RingBuffer submodules/telegram-ios/submodules/RingBuffer
+          swift --version
+      - name: HLSStreaming
+        run: |
+          swift build --package-path packages/TelegramMedia --target HLSStreaming > a.log 2>&1 || code=$?
+          grep -E 'error|Compiling HLSStreaming|Build' a.log | cut -c1-400 | sort -u | head -60; tail -20 a.log | cut -c1-400; exit ${code:-0}
+      - name: Test targets
+        if: always()
+        run: |
+          swift build --package-path packages/TelegramMedia --target HLSStreamingTests > c.log 2>&1 || code=$?
+          grep -E 'error|Build' c.log | cut -c1-400 | sort -u | head -40; tail -5 c.log | cut -c1-300; exit ${code:-0}
+      - name: GalleryUI
+        if: always()
+        run: |
+          swift build --package-path packages/GalleryUI --target GalleryUI > b.log 2>&1 || code=$?
+          grep -E 'error' b.log | cut -c1-400 | sort -u | head -80; tail -15 b.log | cut -c1-300; exit ${code:-0}
