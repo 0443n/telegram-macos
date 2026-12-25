@@ -125,7 +125,10 @@ final class GalleryWiringTests: XCTestCase {
         return true
     }
 
-    override func setUp() { AppHooks.install { nil } }
+    override func setUp() {
+        StartTheme.install { .standart }
+        AppHooks.install { nil }
+    }
 
     private func openContext(_ window: PortableWindow = PortableWindow(size: CGSize(width: 800, height: 600))) throws -> StartContext {
         let account = try XCTUnwrap(Self.account, Self.problem)
@@ -185,7 +188,6 @@ final class GalleryWiringTests: XCTestCase {
 
     private func withScreens(_ check: (Screens, StartContext) throws -> Void) throws {
         let screens = Screens()
-        StartTheme.install { .standart }
         LoomPresentedWindow.presenter = screens
         defer {
             closeGalleryViewer(false)

@@ -33,6 +33,13 @@ final class DeviceNameTests: XCTestCase {
         return try XCTUnwrap(found)
     }
 
+    private func finish(_ storage: StorageBox) {
+        let opened = expectation(description: "the database is open")
+        let peers = storage.allPeerIds().start(completed: { opened.fulfill() })
+        defer { peers.dispose() }
+        wait(for: [opened], timeout: 60)
+    }
+
     func testEveryConnectionGetsTheChosenName() throws {
         ApiEnvironment.customDeviceModel = "Work laptop"
         let opened = try StartFolder(folder, warn: { _ in }), shared = try StartAccounts.open(opened, encryption: XCTUnwrap(opened.encryption), usesTestServers: true)
@@ -56,5 +63,9 @@ final class DeviceNameTests: XCTestCase {
 
         ApiEnvironment.customDeviceModel = "Work laptop"
         XCTAssertEqual(networks.map { $0.flatMap(name) }, ["Work laptop", "Work laptop"])
+
+        for box in [auth.postbox.mediaBox, both.primary?.postbox.mediaBox, both.currentAuth?.postbox.mediaBox].compactMap({ $0 }) {
+            for storage in [box.storageBox, box.cacheStorageBox] { finish(storage) }
+        }
     }
 }

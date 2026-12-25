@@ -58,7 +58,7 @@ final class AccountMediaTests: XCTestCase {
 
     override class func setUp() {
         usual = Platform.current
-        Platform.install(Platform.headless(isolatedHelpers: ProcessIsolatedBackend(directory: programs), capturePermissions: HeadlessCapturePermissions(statuses: [.audio: .granted])))
+        Platform.install(Platform.headless(isolatedHelpers: ProcessIsolatedBackend(directory: programs), capturePermissions: HeadlessCapturePermissions(statuses: [.audio: .granted]), films: StartFilms.make()))
         MediaBox.migrationDelay = 0
         do {
             let left = [leftFilm, note, copiesOfACrash.appendingPathComponent("1/opened.txt"), copiesOfARunningProcess.appendingPathComponent("1/opened.txt")]
@@ -594,6 +594,7 @@ final class AccountMediaTests: XCTestCase {
         AppHooks.install { nil }
         let window = PortableWindow(size: CGSize(width: 1000, height: 900)), libraries = StartLibraries(Self.shared, window: window), environment = LoomUIEnvironment { libraries.context() }
         InputDataUIHooks.install(InputDataUIHooks(mainWindow: { window }, loomEnvironment: { _ in environment }))
+        installLinks(AppLinks(window: { window }))
         installChatListActions()
         StartChat.install()
 

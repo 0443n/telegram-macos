@@ -100,7 +100,7 @@ final class ScreensTests: XCTestCase {
     func testAChangedAppearanceSwitchIsKeptForTheNextStart() throws {
         let screen = ["--day", "--wait", "6", "--sample", folder.path, "--open", "settings.appearance", "--size", "1000x1400"]
         XCTAssertEqual(try Array(toggles(run(screen).elements).prefix(2)), [false, true])
-        XCTAssertEqual(try Array(toggles(run(screen + ["--click", "614,334", "--wait", "2"]).elements).prefix(2)), [false, false])
+        XCTAssertEqual(try Array(toggles(run(screen + ["--tap", "theme_chat_mode", "--wait", "2"]).elements).prefix(2)), [false, false])
         XCTAssertEqual(try Array(toggles(run(screen).elements).prefix(2)), [false, false])
     }
 
