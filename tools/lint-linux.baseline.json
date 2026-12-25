@@ -1,5 +1,5 @@
 {
-  "total": 332,
+  "total": 333,
   "packages": [
     "ApiCredentials",
     "AppAnalytics",
@@ -21,6 +21,7 @@
     "FeatureNavigation",
     "FoundationUtils",
     "HLSPlayback",
+    "HTMLBubbles",
     "HiddenChats",
     "HostedRows",
     "HotKey",
@@ -121,7 +122,7 @@
     "FoundationUtils": ["FastBlur", "FoundationUtils"],
     "GalleryUI": ["FilePreviewRules", "GalleryPlayer", "GalleryRecognitionModel", "GalleryRules"],
     "HLSPlayback": ["HLSPlayback"],
-    "HTMLBubbles": ["HTMLBubblePolicy"],
+    "HTMLBubbles": ["HTMLBubblePolicy", "HTMLBubbles"],
     "HiddenChats": ["HiddenChats", "HiddenSpace", "HiddenSpaceArgon2"],
     "HostedRows": ["HostedRows"],
     "HotKey": ["HotKey"],
