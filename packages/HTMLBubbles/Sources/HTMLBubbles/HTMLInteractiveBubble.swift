@@ -44,7 +44,7 @@ public final class HTMLInteractiveBubble: HTMLBubbleVisibility, HTMLBubbleRender
             Platform.current.input.currentEvent?.kind == .scroll && self?.surfaceContains(point) == true
         }
         view.onHostScrollWheel = { [weak self] event in
-            guard let self else { return false }
+            guard let self, let event = event.platformEvent else { return false }
             self.routeWheel(event)
             return true
         }
@@ -180,7 +180,7 @@ public final class HTMLInteractiveBubble: HTMLBubbleVisibility, HTMLBubbleRender
 
     func refreshRenderer() {
         guard let state, state.twidgetHostChangedOwner === self else { return }
-        setRenderer(state.twidgetHost?.view)
+        setRenderer(state.twidgetSurface)
         present(state.twidgetSnapshot, frozen: false)
         if state.twidgetHost != nil { reportSize() }
     }
@@ -251,7 +251,7 @@ public final class HTMLInteractiveBubble: HTMLBubbleVisibility, HTMLBubbleRender
         }
     }
 
-    private func observeWindow(_ window: PlatformWindow?) {
+    private func observeWindow(_ window: AnyObject?) {
         removeWindowObservers()
         windowWatch.watch(nil)
         if let state, state.twidgetHostChangedOwner === self, !isWidgetHostDisplayed {
@@ -299,8 +299,9 @@ public final class HTMLInteractiveBubble: HTMLBubbleVisibility, HTMLBubbleRender
     }
 
     private func containsHorizontalScrollRegion(at windowPoint: CGPoint) -> Bool {
-        guard state?.engine == .twidget, let renderer = state?.twidgetHost?.rendererObject as? TwidgetRendering else { return false }
-        return renderer.containsHorizontalScrollRegion(at: renderer.view.point(windowPoint, fromHost: nil))
+        guard state?.engine == .twidget, let renderer = state?.twidgetHost?.rendererObject as? TwidgetRendering,
+              let surface = renderer.surface as? PlatformHost else { return false }
+        return renderer.containsHorizontalScrollRegion(at: surface.point(windowPoint, fromHost: nil))
     }
 
     private func routeWheel(_ event: PlatformInputEvent) {
@@ -316,10 +317,22 @@ public final class HTMLInteractiveBubble: HTMLBubbleVisibility, HTMLBubbleRender
             ])
             return wheelRoute
         }, horizontalTarget: {
-            guard containsHorizontalScrollRegion(at: point), let host = renderer?.appKitView, let parent = host.superview else { return nil }
+            guard containsHorizontalScrollRegion(at: point), let host = rendererView, let parent = host.superview else { return nil }
             return host.hitTest(parent.point(point, fromHost: nil))
         }, deliver: { event, target in
+            #if canImport(AppKit)
             ((target ?? view.nextResponder) as? PlatformHost)?.deliver(event)
+            #else
+            if let event = event.loomEvent { ((target ?? view.nextResponder) as? LoomPlatformView)?.deliver(event) }
+            #endif
         })
+    }
+
+    private var rendererView: LoomPlatformView? {
+        #if canImport(AppKit)
+        return renderer?.appKitView
+        #else
+        return renderer?.hostView
+        #endif
     }
 }

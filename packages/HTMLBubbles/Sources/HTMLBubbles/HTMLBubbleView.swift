@@ -25,15 +25,23 @@ extension HTMLBubbleRenderMount {
 extension LoomView {
     var isWidgetExposed: Bool {
         guard let window, Platform.current.application.windowState(window).isVisible else { return false }
+        #if canImport(AppKit)
         if let clip = enclosingScrollView?.contentView { return bounds.intersects(convert(clip.bounds, from: clip)) }
+        #endif
         return !exposedBounds.isEmpty
     }
 
     func observeWidgetScroll(_ changed: @escaping () -> Void) -> [NSObjectProtocol] {
-        guard let clip = enclosingScrollView?.contentView else { return [] }
         let center = NotificationCenter.default
+        #if canImport(AppKit)
+        guard let clip = enclosingScrollView?.contentView else { return [] }
         return [center.addObserver(forName: Self.boundsDidChangeNotification, object: clip, queue: nil) { _ in changed() }]
             + (clip.documentView.map { [center.addObserver(forName: Self.frameDidChangeNotification, object: $0, queue: nil) { _ in changed() }] } ?? [])
+        #else
+        return sequence(first: self as LoomPlatformView) { $0.superview }.map {
+            center.addObserver(forName: Self.frameDidChangeNotification, object: $0, queue: nil) { _ in changed() }
+        }
+        #endif
     }
 }
 
@@ -64,7 +72,13 @@ final class HTMLSnapshotLayer: LoomLayerProvider {
     var image: HTMLTwidgetSnapshot? {
         didSet {
             guard image !== oldValue else { return }
+            #if canImport(AppKit)
             if let image { image.install(in: layer) } else { layer.sublayers = nil }
+            #else
+            layer.contentsGravity = .topLeft
+            layer.contentsScale = image?.image.scale ?? 1
+            layer.contents = image?.image.cgImage
+            #endif
         }
     }
 

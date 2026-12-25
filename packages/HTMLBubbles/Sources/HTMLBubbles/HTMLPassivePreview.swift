@@ -86,7 +86,9 @@ public final class HTMLPassivePreview: HTMLBubbleVisibility, HTMLBubbleRendererO
 
     private func applyViewport() {
         if viewport.width > 0, viewport.height > 0, view.bounds.size != viewport {
+            #if canImport(AppKit)
             view.setBoundsSize(viewport)
+            #endif
         }
     }
 
@@ -102,7 +104,7 @@ public final class HTMLPassivePreview: HTMLBubbleVisibility, HTMLBubbleRendererO
     }
 
     func refreshRenderer() {
-        let guest = state.twidgetHost?.view
+        let guest = state.twidgetSurface
         if let guest {
             if renderer !== guest {
                 renderer = guest
@@ -125,7 +127,7 @@ public final class HTMLPassivePreview: HTMLBubbleVisibility, HTMLBubbleRendererO
         if guest != nil { reportSize() }
     }
 
-    private func observeWindow(_ window: PlatformWindow?) {
+    private func observeWindow(_ window: AnyObject?) {
         clearWindowObservers()
         windowWatch.watch(nil)
         if let window {

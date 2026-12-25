@@ -787,9 +787,11 @@ public final class HTMLBubbleState {
         if engine == .webKit {
             options.sharedWebKit = true
             options.recyclesRenderers = true
+            #if canImport(WebKit)
             RendererPool.shared.width = width
             RendererPool.shared.theme = theme
             RendererPool.shared.targetSize = 2
+            #endif
         }
         var made: ((TwidgetRendering) -> Void)?
         let remoteAllowed = usesRemoteRenderer
@@ -920,6 +922,7 @@ public final class HTMLBubbleState {
             }
             self.widgetWatchHandler?()
             self.twidgetHostChangedOwner?.refreshRenderer()
+            self.updateTwidgetExposure()
         }
         bubble.onPauseChange = { [weak self] paused in
             self?.onTwidgetRenderer { $0.keepsTilesWhileHidden = paused }
@@ -948,6 +951,7 @@ public final class HTMLBubbleState {
         bubble.captureSnapshot = { [weak self] in
             return self?.twidgetRenderer?.captureSnapshot()
         }
+        #if canImport(WebKit)
         if engine == .webKit {
             bubble.captureSnapshotAsync = { [weak bubble] completion in
                 guard let host = bubble?.host else { return completion(nil) }
@@ -956,6 +960,7 @@ public final class HTMLBubbleState {
                 }
             }
         }
+        #endif
         bubble.onSnapshotChange = { [weak self] in
             self?.twidgetHostChangedOwner?.refreshRenderer()
         }
@@ -1175,6 +1180,20 @@ public final class HTMLBubbleState {
         return owner.isWidgetHostDisplayed && HTMLTwidgetHistories.history(of: owner.widgetHostView) !== scrollView
     }
 
+    var twidgetSurface: LoomHost? {
+        #if canImport(AppKit)
+        return twidgetHost?.view
+        #else
+        return twidgetRenderer?.surface
+        #endif
+    }
+
+    private func updateTwidgetExposure() {
+        #if !canImport(AppKit)
+        twidgetHost?.view.isOnScreen = visibility?.isHTMLBubbleVisible == true
+        #endif
+    }
+
     var twidgetSnapshot: HTMLTwidgetSnapshot? {
         return twidgetBubble?.snapshot as? HTMLTwidgetSnapshot
     }
@@ -1192,6 +1211,7 @@ public final class HTMLBubbleState {
     }
 
     public func twidgetNeedsUpdate() {
+        updateTwidgetExposure()
         twidgetBubble?.slot.setNeedsUpdate()
     }
 

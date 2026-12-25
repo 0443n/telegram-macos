@@ -90,14 +90,19 @@ final class HTMLBubbleStatsOverlay {
             sourceSize = HTMLBubbleStatsOverlay.sourceSize(state.source)
             cachedSize = (state.contentVersion, sourceSize)
         }
+        #if canImport(WebKit)
+        let pool = (count: RendererPool.shared.count, recycled: RendererPool.shared.recycled)
+        #else
+        let pool = (count: 0, recycled: 0)
+        #endif
         return .record([
             "time": .double(ProcessInfo.processInfo.systemUptime),
             "cpu": .double(usage.cpuSeconds ?? 0),
             "memory": .double(Double(usage.memoryBytes ?? 0)),
             "js": .double(sandbox?.jsMs ?? 0),
             "heap": sandbox.map { .int($0.memoryBytes) } ?? .null,
-            "pool": .int(RendererPool.shared.count),
-            "recycled": .int(RendererPool.shared.recycled),
+            "pool": .int(pool.count),
+            "recycled": .int(pool.recycled),
             "render": renderer.map { .double($0.update + $0.draw) } ?? .null,
             "layers": .int(renderer?.composited ?? 0),
             "zlib": .int(sourceSize.zlibTotal),

@@ -177,13 +177,20 @@ final class TwidgetUnavailableRenderer: Renderer, ParsedMessageRenderer, Twidget
 
     private let screen: LoomEmbeddedScreen?
     let view: PlatformView
+    let surface: LoomHost?
     private var destroyed = false
 
     init(width: CGFloat) {
         let frame = CGRect(x: 0, y: 0, width: max(width, 1), height: Self.height)
         let screen = HTMLBubbleView.makeScreen(frame: frame, placeholder: true)
         self.screen = screen
-        self.view = screen?.view ?? LoomHostView(frame: frame)
+        let host = screen?.view ?? LoomHostView(frame: frame)
+        self.surface = host
+        #if canImport(AppKit)
+        self.view = host
+        #else
+        self.view = PlatformView(frame: frame)
+        #endif
     }
 
     func load() {
@@ -238,6 +245,7 @@ final class TwidgetUnavailableRenderer: Renderer, ParsedMessageRenderer, Twidget
 
 protocol TwidgetRendering: AnyObject {
     var view: PlatformView { get }
+    var surface: LoomHost? { get }
     var preparesOffscreen: Bool { get set }
     var keepsTilesWhileHidden: Bool { get set }
     var resizeAnchor: WidgetResizeAnchor? { get set }
@@ -250,6 +258,10 @@ protocol TwidgetRendering: AnyObject {
     func clearTextSelection()
     func containsHorizontalScrollRegion(at point: CGPoint) -> Bool
     func captureSnapshot() -> (snapshot: AnyObject, bytes: Int)?
+}
+
+extension TwidgetRendering {
+    var surface: LoomHost? { view as AnyObject as? LoomHost }
 }
 
 extension RemoteWidgetRenderer: TwidgetRendering {
