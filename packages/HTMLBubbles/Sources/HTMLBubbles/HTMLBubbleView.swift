@@ -75,9 +75,12 @@ final class HTMLSnapshotLayer: LoomLayerProvider {
             #if canImport(AppKit)
             if let image { image.install(in: layer) } else { layer.sublayers = nil }
             #else
-            layer.contentsGravity = .topLeft
-            layer.contentsScale = image?.image.scale ?? 1
-            layer.contents = image?.image.cgImage
+            layer.sublayers?.forEach { $0.removeFromSuperlayer() }
+            if let image {
+                let tile = SimpleLayer(frame: CGRect(origin: .zero, size: image.size))
+                tile.contents = image.image.cgImage
+                layer.addSublayer(tile)
+            }
             #endif
         }
     }

@@ -33,8 +33,8 @@ let macTestDependencies: [Target.Dependency] = [
 ]
 let macTests = [
     "AllWidgetsOpenTests.swift", "BotDocumentAnimationTests.swift", "CanvasGradientLifetimeTests.swift", "ChipClickTests.swift",
-    "HTMLDemoChatLifetimeTests.swift", "InProcessRenderer.swift", "LongArticleTests.swift", "NovaTestCase.swift", "RedTeamRendererTests.swift",
-    "RemoteDocumentTests.swift", "WebKitBubbleTests.swift", "WidgetFeedFixture.swift", "WidgetPassivePreviewTests.swift",
+    "InProcessRenderer.swift", "LongArticleTests.swift", "NovaTestCase.swift", "RedTeamRendererTests.swift",
+    "RemoteDocumentTests.swift", "RenderedGalleryLifetimeTests.swift", "WebKitBubbleTests.swift", "WidgetFeedFixture.swift", "WidgetPassivePreviewTests.swift",
     "WidgetPointerStateTests.swift", "WidgetResizePresentationTests.swift", "WidgetTextSelectionWindowTests.swift",
     "WidgetWalletHostTests.swift", "WidgetWindowVisibilityTests.swift",
 ]
