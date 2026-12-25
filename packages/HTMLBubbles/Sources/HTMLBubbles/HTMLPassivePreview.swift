@@ -61,6 +61,7 @@ public final class HTMLPassivePreview: HTMLBubbleVisibility, HTMLBubbleRendererO
             state.twidgetHostChangedOwner = nil
         }
         if state.visibility === self { state.visibility = nil }
+        state.updateTwidgetExposure()
     }
 
     public func update(displaySize: CGSize, viewport: CGSize?) {

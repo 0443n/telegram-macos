@@ -1188,7 +1188,7 @@ public final class HTMLBubbleState {
         #endif
     }
 
-    private func updateTwidgetExposure() {
+    func updateTwidgetExposure() {
         #if !canImport(AppKit)
         twidgetHost?.view.isOnScreen = visibility?.isHTMLBubbleVisible == true
         #endif

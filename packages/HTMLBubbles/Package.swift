@@ -24,7 +24,6 @@ let deps: [(String, String)] = [
 
 let macTestDependencies: [Target.Dependency] = [
     .product(name: "PlatformMac", package: "PlatformMac"),
-    .product(name: "PlatformServices", package: "PlatformServices"),
     .product(name: "WidgetRenderContract", package: "WidgetRenderXPC"),
     .product(name: "WidgetRenderServer", package: "WidgetRenderXPC", condition: nil),
     .product(name: "LiteHTML", package: "twidget", condition: nil),
@@ -66,6 +65,7 @@ let testDependencies: [Target.Dependency] = [
     "HTMLBubblePolicy",
     .product(name: "ChatModeTypes", package: "ChatModeTypes"),
     .product(name: "LockdownMode", package: "LockdownMode"),
+    .product(name: "PlatformServices", package: "PlatformServices"),
     .product(name: "WidgetSandbox", package: "WidgetSandbox"),
     .product(name: "TelegramTheme", package: "TelegramTheme", condition: nil),
     .product(name: "SharedCore", package: "SharedCore"), .product(name: "LoomUI", package: "Loom"),

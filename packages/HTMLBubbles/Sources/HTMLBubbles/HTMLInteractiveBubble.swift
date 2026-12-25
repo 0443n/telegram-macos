@@ -132,6 +132,7 @@ public final class HTMLInteractiveBubble: HTMLBubbleVisibility, HTMLBubbleRender
                 previous.twidgetHostChangedOwner = nil
             }
             if previous.visibility === self { previous.visibility = nil }
+            previous.updateTwidgetExposure()
             if let observer { previous.removeObserver(observer) }
         }
         observer = nil
