@@ -1,7 +1,7 @@
 import XCTest
 @testable import HTMLBubbles
 
-final class DemoCatalogTests: NovaTestCase {
+final class DemoCatalogTests: WidgetTestCase {
     override class func setUp() {
         super.setUp()
         DemoFixtures.install()

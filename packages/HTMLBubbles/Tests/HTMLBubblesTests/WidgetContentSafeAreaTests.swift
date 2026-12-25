@@ -3,7 +3,7 @@ import XCTest
 import WidgetSandbox
 @testable import HTMLBubbles
 
-final class WidgetContentSafeAreaTests: NovaTestCase {
+final class WidgetContentSafeAreaTests: WidgetTestCase {
     @MainActor
     func testStateAndNewBubbleKeepCaptionAndTimestampEdits() {
         let state = HTMLBubbleState(html: "<p>safe area</p>", outgoing: false, engine: .twidget)
