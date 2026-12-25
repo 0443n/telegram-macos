@@ -17,7 +17,7 @@ final class UnavailableWidgetTests: WidgetTestCase {
         let host = try XCTUnwrap(state.twidgetBubble(appearance: appearance, width: 300).ensureHost())
         XCTAssertTrue(host.rendererObject is TwidgetUnavailableRenderer)
 
-        pump { host.diagnostics.rendered }
+        pump { host.diagnostics.height == TwidgetUnavailableRenderer.height }
         bubble.view.updateNow()
 
         let surface = try XCTUnwrap(state.twidgetSurface as? LoomPlatformView)

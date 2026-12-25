@@ -12,7 +12,6 @@ final class HTMLDemoChatLifetimeTests: WidgetTestCase {
 
     private let peerId = PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(987654))
 
-    @MainActor
     func testClosedGalleriesReleaseAllStatesWhileChatListCacheRemainsAlive() throws {
         let cache = HTMLDemoChatCache()
         for id in ["html-all-widgets", "html-all-widgets-webkit"] {
@@ -34,7 +33,6 @@ final class HTMLDemoChatLifetimeTests: WidgetTestCase {
         }
     }
 
-    @MainActor
     func testGallerySharesOpenContentsAndReopensWithTheSameCorpus() throws {
         let cache = HTMLDemoChatCache()
         for id in ["html-all-widgets", "html-all-widgets-webkit"] {
@@ -56,7 +54,6 @@ final class HTMLDemoChatLifetimeTests: WidgetTestCase {
         }
     }
 
-    @MainActor
     func testConversationAndGameHistorySurviveClosingWithoutCrossingAccounts() throws {
         let cache = HTMLDemoChatCache()
         let otherPeerId = PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(987655))
