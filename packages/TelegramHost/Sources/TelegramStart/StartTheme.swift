@@ -1,4 +1,5 @@
 import AppWiring
+import ColorPalette
 import Foundation
 import InAppSettings
 import LocalAnimations
@@ -13,6 +14,7 @@ enum StartTheme {
     static func install(liteMode: @escaping () -> LiteMode) {
         TelegramThemeHooks.install(TelegramThemeHooks(image: { TelegramVectorIcons.named($0.rawValue) ?? LoomImage(size: CGSize(width: 1, height: 1)) }, liteMode: liteMode))
         LoomImageNames.named = TelegramVectorIcons.bundledNamed
+        LoomPicture.applyContentFilter = { ContentFilter.current.applyBGRA(&$0, width: $1, height: $2, bytesPerRow: $3) }
         setDefaultTheme()
         AppTheme.installHostFonts()
     }
