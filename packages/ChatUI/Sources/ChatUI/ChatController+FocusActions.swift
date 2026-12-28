@@ -12,6 +12,7 @@ extension ChatController {
         chatInteraction.focusMessageId = { [weak self] fromId, target, state in
             guard let self else { return }
             self.cancelMessageFocus()
+            self.focusedMessageId = target.messageId
             let contents = self.mode.customChatContents
             let isShown = contents != nil && self.messageInCurrentHistoryView(target.messageId) != nil
             if isShown, let row = self.genericView.history.list.first(where: { ($0 as? ChatHistoryMessageRow)?.message?.id == target.messageId }) {

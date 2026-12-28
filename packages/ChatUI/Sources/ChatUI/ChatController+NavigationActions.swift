@@ -93,20 +93,18 @@ extension ChatController {
         }
 
         chatInteraction.openFocusedMedia = { [weak self] timemark in
-            guard let self, let id = self.openingFocusTarget?.messageId else { return }
+            guard let self, let id = self.focusedMessageId ?? self.openingFocusTarget?.messageId else { return }
             for row in self.loadedMessages {
-                if let item = row as? ChatCompactMediaItem, let index = item.messages.firstIndex(where: { $0.id == id }) { return item.openMedia(at: index) }
+                guard let item = row as? ChatCompactMediaItem, let index = item.messages.firstIndex(where: { $0.id == id }) else { continue }
+                item.cellParameters[index].set_timeCodeInitializer(timemark.map(Double.init))
+                return item.openMedia(at: index)
             }
         }
 
         chatInteraction.toggleUnderMouseMessage = { [weak self] in
-            if let event = Platform.current.input.currentEvent, let `self` = self {
-                let row = self.genericView.history.row(atWindowPoint: event.locationInWindow)
-                if row != -1 {
-                    let item = self.genericView.history.item(at: row)
-                    (item as? ChatHistoryMessageRow)?.toggleSelect()
-                }
-            }
+            guard let history = self?.genericView.history, let event = Platform.current.input.currentEvent else { return }
+            let row = history.row(atWindowPoint: event.locationInWindow)
+            if row != -1 { (history.item(at: row) as? ChatHistoryMessageRow)?.toggleSelect() }
         }
 
         chatInteraction.restartTopic = { [weak self] in

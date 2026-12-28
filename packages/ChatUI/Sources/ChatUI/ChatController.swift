@@ -942,6 +942,7 @@ public final class ChatController<Context: AccountContextProtocol>: LoomPageSess
     let isAdChat: Bool
     private let focusTarget: ChatFocusTarget?
     var openingFocusTarget: ChatFocusTarget? { focusTarget }
+    var focusedMessageId: MessageId?
     public let mode: ChatMode
     var switchInlineReturn: ChatSwitchInlineReturn? {
         didSet { page?.set("removeOnExit", .bool(mode == .scheduled || switchInlineReturn != nil)) }
