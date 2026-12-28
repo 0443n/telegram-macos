@@ -190,12 +190,7 @@ public final class ChatControllerView: ChatInputDelegate {
         var laidWidth: CGFloat = 0
         view.onHostLayout = { [weak self] in
             guard let self else { return }
-            if !isPlaced {
-                updateLayout()
-            } else {
-                if isCopyProtectionEnabled { protectHistory() }
-                textInputSuggestionsView?.updateRect(animated: false)
-            }
+            updateLayout()
             guard laidWidth != frame.width else { return }
             laidWidth = frame.width
             syncHistoryInset(inputView.height(for: laidWidth))
@@ -226,15 +221,18 @@ public final class ChatControllerView: ChatInputDelegate {
     }
 
     private var isPlaced: Bool {
-        guard !bubblesView.awaitsLayout, let placed, placed.facts == screenFacts, let plan = screenPlan(for: placed.facts) else { return false }
+        guard !bubblesView.awaitsLayout || bubblesView.barFits, let placed, placed.facts == screenFacts, let plan = screenPlan(for: placed.facts) else { return false }
         return plan.keys.allSatisfy { plan[$0] == placed.screen[$0] }
     }
 
     func updateLayout(_ motion: Value = .null) {
         guard !holdsLayout else { return }
         bubblesView.batchHeaderDocument {
-            applyLayout(placed == nil ? .null : motion)
+            guard motion == .null, isPlaced, let placed else { return applyLayout(placed == nil ? .null : motion) }
+            if bubblesView.awaitsLayout { mountHeader(placed.screen, animated: false) }
         }
+        if isCopyProtectionEnabled { protectHistory() }
+        textInputSuggestionsView?.updateRect(animated: motion != .null)
     }
 
     private func applyLayout(_ motion: Value) {
@@ -250,8 +248,6 @@ public final class ChatControllerView: ChatInputDelegate {
         mountHeader(screen, animated: motion != .null)
         loomHistoryList.holdContent(screen["slide"]) { screenHost.flush() }
         mountComposer(screen)
-        if isCopyProtectionEnabled { protectHistory() }
-        self.textInputSuggestionsView?.updateRect(animated: motion != .null)
     }
 
     public var responder: LoomFocusTarget? {
@@ -261,6 +257,7 @@ public final class ChatControllerView: ChatInputDelegate {
     func applyChatTheme() {
         let chatTheme = self.chatTheme ?? theme
         appliedChatTheme = chatTheme
+        placed = nil
         inputView.applyAppearance(chatTheme)
         header.applyAppearance(chatTheme)
         if let topicTabs { showTopics(topicTabs, animated: false) }

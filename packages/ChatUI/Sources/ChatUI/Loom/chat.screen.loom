@@ -502,6 +502,7 @@ func composerHidden(preview, inaccessible, group, left, member, drag) = drag ?? 
 
 on composer(inaccessible, group, left, member, drag) {
     composerOff = composerHidden(previewing, inaccessible, group, left, member, drag)
+    track()
 }
 
 on inputInset(height, previous) {

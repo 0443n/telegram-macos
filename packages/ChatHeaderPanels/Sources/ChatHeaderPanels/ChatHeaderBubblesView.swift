@@ -41,6 +41,7 @@ public final class ChatHeaderBubblesView: InteractionContentViewProtocol {
     }
 
     public var awaitsLayout: Bool { needsLayout }
+    public var barFits: Bool { lastBarLayoutScale == backingScaleFactor && headerDocument.request("barFits", barFacts(for: frame.width))?["fits"]?.isTruthy == true }
 
     private func windowChanged() {
         if lastBarLayoutScale != backingScaleFactor || lastBarLayoutLeftInset != leftSideInset {
@@ -547,7 +548,7 @@ public final class ChatHeaderBubblesView: InteractionContentViewProtocol {
         let previousTitle = measuredTitle
         let canUpdateStatusInPlace = connectionChanged && !needsLayout && presentation.chatMode.customChatContents == nil
         updateLoomStatusText(result, presentation: presentation)
-        if canUpdateStatusInPlace, !needsLayout, previousTitle == measuredTitle, headerDocument.request("barFits", barFacts(for: frame.width))?["fits"]?.isTruthy == true {
+        if canUpdateStatusInPlace, !needsLayout, previousTitle == measuredTitle, barFits {
             titleLoom.update(loomState)
             headerDocument.updatePillStatus(pillStatus)
         } else {
